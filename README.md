@@ -380,6 +380,7 @@ Bibliagraphia/
 │   ├── build_db.py                            # JSON -> data/bible.db (idempotent, bulk-loaded)
 │   ├── stepbible.py                           # STEP Bible TIPNR/TVTMS: figure refs + verse numbering
 │   └── mcp_client.py                          # MCP client — handshake handled for you (see “MCP server”)
+│   └── stopwords.py                           # MCP legacy NLP helper
 ├── sql/
 │   ├── init_duckdb.sql                        # schema (reference)
 │   ├── load_data.sql                          # load steps (reference)
@@ -390,9 +391,6 @@ Bibliagraphia/
 ├── frontend/                                  # Vite + React frontend (the UI; built + served by frontend/Dockerfile)
 ├── tests/
 │   └── test_graph.py                          # build + counts + traverse + path + verse
-├── bible_loader.py                            # legacy TypeDB loader (kept for reference)
-├── bible_schema.tql                           # legacy TypeDB schema (kept for reference)
-├── stopwords.py                               # legacy NLP helper
 ├── requirements.txt                           # Dependencies
 └── README.md                                  # README
 ```
