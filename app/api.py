@@ -21,9 +21,12 @@ from pathlib import Path
 from typing import Optional
 
 import duckdb
-from fastapi import FastAPI, Query
+import logging
+from fastapi import FastAPI, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+
+logger = logging.getlogger("bibliagraphia.access")
 
 # MCP server (FastMCP) — built before the app so its lifespan can be wired
 # into the FastAPI constructor; mounted at /mcp at the bottom of this file.
@@ -40,6 +43,47 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"],
 )
+
+
+# --- Client IP Resolution --------------------------------------------------------
+# Traffic chain: CloudFlare - Railway Edge - Frontend Nginx - API
+# Each hop rewrites X-Forwarded-For/X-Real-IP, so the only header that still
+# carries the true visitor is the Cloudflare set at the edge
+# CF-Connecting-IP passes through Railway's edge and nginx untouched
+
+def get_client_ip(request: Request) -> str:
+    """
+    Best-effort client IP for logging/analytics
+
+    Order of trust:
+    1. CF-Connecting-IP - set by Cloudflare at the edge only present when traffic
+        actually arrived via Cloudflare
+    2. X-Real-IP - set by nginx (frontend) for direct-to-railway
+        traffic bypassing Cloudflare
+    3. request.client.host - last resort; proxy IP, never blank
+    """
+
+    cf_ip = request.headers.get("cf-connecting-ip")
+    if cf_ip:
+        return cf_ip.strip()
+    real_ip = request.headers.get("x-real-ip")
+    if real_ip:
+        return real_ip.strip()
+    return request.client.host if request.client else "unknown"
+
+
+@app.middleware("http")
+async def log_client_ip(request: Request, call_next):
+    response = await call_next(request)
+    logger.info(
+        '%s %s %s -> $s',
+        get_client_ip(request),
+        request.method,
+        request.url.path,
+        response.status_code
+    )
+    return response
+
 
 # Resolve the database path once. Docker mounts the volume at /data;
 # locally fall back to ./data in the repo.

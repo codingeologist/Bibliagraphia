@@ -37,4 +37,5 @@ EXPOSE 8000
 # BIBLE_DB_PATH points at the mounted volume when one is supplied via
 # compose; if absent, the image-built /app/data/bible.db is used.
 # PORT is injected by Railway (falls back to 8000 for local compose runs).
-CMD ["sh", "-c", "BIBLE_DB_PATH=${BIBLE_DB_PATH:-/app/data/bible.db} exec uvicorn app.api:app --host 0.0.0.0 --port ${PORT:-8000}"]
+# Railway sanitises forwarding headers so "*" safe
+CMD ["sh", "-c", "BIBLE_DB_PATH=${BIBLE_DB_PATH:-/app/data/bible.db} exec uvicorn app.api:app --proxy-headers --forwarded-allow-ips=*= --host 0.0.0.0 --port ${PORT:-8000}"]
