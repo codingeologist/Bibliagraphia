@@ -27,6 +27,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 logger = logging.getLogger("bibliagraphia.access")
+logger.setLevel(logging.INFO)
+if not logger.handlers:
+    _handler = logging.StreamHandler()
+    _handler.setFormatter(logging.Formatter("CLIENT %(message)s"))
+    logger.addHandler(_handler)
+    logger.propagate = False
 
 # MCP server (FastMCP) — built before the app so its lifespan can be wired
 # into the FastAPI constructor; mounted at /mcp at the bottom of this file.
