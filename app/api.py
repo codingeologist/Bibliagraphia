@@ -82,7 +82,7 @@ def get_client_ip(request: Request) -> str:
 async def log_client_ip(request: Request, call_next):
     response = await call_next(request)
     logger.info(
-        '%s %s %s -> $s',
+        '%s %s %s -> %s',
         get_client_ip(request),
         request.method,
         request.url.path,
