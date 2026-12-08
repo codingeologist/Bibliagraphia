@@ -6,14 +6,14 @@ FastMCP's Client performs the whole session dance for you: it sends
 `notifications/initialized`, and echoes the session id on every later
 request. No curl + awk + header juggling needed.
 
-Usage (server must be running, e.g. `uvicorn app.api:app`):
+Usage (server must be running, e.g. `uvicorn bibliagraphia.api:app`):
 
-    python scripts/mcp_client.py tools
-    python scripts/mcp_client.py call search_nodes \\
+    python bibliagraphia/scripts/mcp_client.py tools
+    python bibliagraphia/scripts/mcp_client.py call search_nodes \\
         --args '{"q": "JOH", "label": "book"}'
-    python scripts/mcp_client.py call get_verse \\
+    python bibliagraphia/scripts/mcp_client.py call get_verse \\
         --args '{"book_code": "JOH", "chapter": 3, "verse_number": 16}'
-    python scripts/mcp_client.py interactive
+    python bibliagraphia/scripts/mcp_client.py interactive
 
 The endpoint defaults to $BIBLIAGRAPHIA_MCP_URL, then
 http://localhost:8000/mcp; override per run with --url.

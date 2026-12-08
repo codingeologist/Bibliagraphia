@@ -1,4 +1,4 @@
-"""Tests for the /explain feature (app/explain.py).
+"""Tests for the /explain feature (bibliagraphia/explain.py).
 
 The graph-context gathering runs against a small temp DuckDB fixture
 (same shape as the reader tests); the model call is exercised through a
@@ -11,8 +11,8 @@ import json
 import duckdb
 import pytest
 
-from app import api
-from app import explain as explain_service
+from bibliagraphia import api
+from bibliagraphia import explain as explain_service
 
 
 @pytest.fixture

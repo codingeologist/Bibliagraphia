@@ -1,6 +1,6 @@
 """Build data/bible.db from the canonical JSON sources.
 
-Mirrors sql/init_duckdb.sql + sql/load_data.sql but in a single idempotent Python script.
+Mirrors bibliagraphia/sql/init_duckdb.sql + bibliagraphia/sql/load_data.sql but in a single idempotent Python script.
 
 The graph is heterogeneous (versions, books, verses, regions, locations,
 figures),
@@ -17,12 +17,12 @@ INSERT ... SELECT. The whole build is a few seconds for ~150k nodes.
 Figure -> verse edges and figure -> figure kinship edges
 (figure_relative_of, from TIPNR's genealogy columns) come from STEP Bible's
 TIPNR + TVTMS data (CC BY 4.0),
-which is downloaded and cached on first build - see scripts/stepbible.py.
+which is downloaded and cached on first build - see bibliagraphia/scripts/stepbible.py.
 If it can't be downloaded the build still succeeds, without those edges.
 
 Usage:
-    python scripts/build_db.py
-    BIBLE_DB_PATH=/tmp/bible.db python scripts/build_db.py
+    python bibliagraphia/scripts/build_db.py
+    BIBLE_DB_PATH=/tmp/bible.db python bibliagraphia/scripts/build_db.py
 """
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ import duckdb
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import stepbible  # noqa: E402
 
-ROOT = Path(__file__).resolve().parent.parent  # repo root
+ROOT = Path(__file__).resolve().parent.parent.parent  # repo root (bibliagraphia/scripts -> repo)
 DATA = Path(os.environ.get("BIBLE_DATA_DIR", ROOT / "data"))
 DB_PATH = Path(os.environ.get("BIBLE_DB_PATH", DATA / "bible.db"))
 STEP_DIR = Path(os.environ.get("BIBLE_STEP_DIR", DATA / ".stepbible"))

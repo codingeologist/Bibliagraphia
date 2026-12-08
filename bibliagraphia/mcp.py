@@ -2,11 +2,11 @@
 
 Exposes the Bible graph as curated, LLM-friendly tools served from the same
 FastAPI process as the JSON API (mounted at /mcp via FastMCP's ASGI app —
-see the mount + lifespan wiring at the bottom of app/api.py).
+see the mount + lifespan wiring at the bottom of bibliagraphia/api.py).
 
 The tools deliberately wrap the existing route handlers rather than
 duplicating their SQL: one implementation, two interfaces (REST + MCP).
-Imports of app.api are deferred into the tool bodies to avoid a circular
+Imports of bibliagraphia.api are deferred into the tool bodies to avoid a circular
 import (api.py imports this module at startup to build the mount).
 """
 from __future__ import annotations
@@ -33,7 +33,7 @@ def search_nodes(q: str, label: Optional[str] = None, limit: int = 20) -> dict:
             region | location | figure.
         limit: Max results (default 20, max 100).
     """
-    from app.api import search
+    from bibliagraphia.api import search
 
     return search(q=q, label=label, limit=limit)
 
@@ -49,7 +49,7 @@ def get_verse(book_code: str, chapter: int, verse_number: int) -> dict:
         chapter: Chapter number (1-based).
         verse_number: Verse number (1-based).
     """
-    from app.api import verse
+    from bibliagraphia.api import verse
 
     return verse(book_code=book_code, chapter=chapter, verse_number=verse_number)
 
@@ -64,7 +64,7 @@ def read_chapter(book_code: str, chapter: int, version_code: str = "KJV") -> dic
         chapter: Chapter number (1-based).
         version_code: Translation code: KJV | VUL | DRB (default KJV).
     """
-    from app.api import read_chapter as chapter_endpoint
+    from bibliagraphia.api import read_chapter as chapter_endpoint
 
     return chapter_endpoint(
         book_code=book_code, chapter=chapter, version_code=version_code
@@ -79,7 +79,7 @@ def reader_catalog(version_code: str = "KJV") -> dict:
     Args:
         version_code: Translation code: KJV | VUL | DRB (default KJV).
     """
-    from app.api import reader_catalog as catalog_endpoint
+    from bibliagraphia.api import reader_catalog as catalog_endpoint
 
     return catalog_endpoint(version_code=version_code)
 
@@ -106,7 +106,7 @@ def traverse_graph(
             verse_in_version | location_in_verse | location_in_region |
             figure_in_verse | figure_relative_of.
     """
-    from app.api import TraversalRequest, traverse
+    from bibliagraphia.api import TraversalRequest, traverse
 
     return traverse(
         TraversalRequest(start_node=start_node, label=label, edge=edge)
@@ -136,7 +136,7 @@ def find_path(
             region | location.
         target_label: Label of the target node.
     """
-    from app.api import PathRequest, path
+    from bibliagraphia.api import PathRequest, path
 
     return path(
         PathRequest(
@@ -167,7 +167,7 @@ def graph_neighborhood(
         hops: Neighborhood radius 1-3 (default 1).
         limit: Max nodes returned (default 200).
     """
-    from app.api import graph
+    from bibliagraphia.api import graph
 
     return graph(node=node, label=label, hops=hops, limit=limit)
 
@@ -189,7 +189,7 @@ def map_locations(
         book: Book code (e.g. JOH, ACT).
         limit: Max points (default 1000).
     """
-    from app.api import map_points
+    from bibliagraphia.api import map_points
 
     return map_points(region=region, book=book, limit=limit)
 
@@ -219,7 +219,7 @@ def explain_verse(
         version_code: Translation used for the selected verse and its
             context verses: KJV | VUL | DRB (default KJV).
     """
-    from app.api import explain
+    from bibliagraphia.api import explain
 
     return explain(
         book_code=book_code,

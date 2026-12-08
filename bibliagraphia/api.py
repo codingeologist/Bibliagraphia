@@ -36,7 +36,7 @@ if not logger.handlers:
 
 # MCP server (FastMCP) — built before the app so its lifespan can be wired
 # into the FastAPI constructor; mounted at /mcp at the bottom of this file.
-from app.mcp import mcp
+from bibliagraphia.mcp import mcp
 
 _mcp_app = mcp.http_app(path="/mcp")
 
@@ -148,7 +148,7 @@ def init_db() -> None:
         if count == 0:
             # Auto-build from the canonical JSON via the build script.
             import importlib.util
-            build = REPO_ROOT / "scripts" / "build_db.py"
+            build = REPO_ROOT / "bibliagraphia" / "scripts" / "build_db.py"
             if build.exists() and (REPO_ROOT / "data" / "verses.json").exists():
                 conn.close()  # the build script opens the DB itself
                 spec = importlib.util.spec_from_file_location("build_db", build)
@@ -1148,9 +1148,9 @@ def explain(
     descriptions — packs it into a system + user prompt pair, and asks
     the model for a chat reply on the significance of the passage, the
     place, and the persons involved. Needs MISTRAL_API_KEY on the
-    server; see app/explain.py for the MISTRAL_* configuration.
+    server; see bibliagraphia/explain.py for the MISTRAL_* configuration.
     """
-    from app.explain import ExplainError, explain_verse
+    from bibliagraphia.explain import ExplainError, explain_verse
 
     try:
         return explain_verse(book_code, chapter, verse_number, version_code)

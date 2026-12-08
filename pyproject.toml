@@ -48,18 +48,17 @@ Source = "https://github.com/codingeologist/Bibliagraphia"
 
 [project.scripts]
 # Build the DuckDB graph from the JSON sources: `bibliagraphia-build`
-# (equivalent to `python scripts/build_db.py`).
+# (equivalent to `python bibliagraphia/scripts/build_db.py`).
 bibliagraphia-build = "bibliagraphia.cli:build"
 
 # Make the FastAPI app and the build script importable by package name
-# (e.g. `uvicorn app.api:app`) without a formal package, by exposing the
-# repo root on the path with a flat layout; no src/ migration.
+# (e.g. `uvicorn bibliagraphia.api:app`) from the repo root; no src/ migration.
 [tool.setuptools]
 py-modules = []
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["app*", "bibliagraphia*"]
+include = ["bibliagraphia*"]
 exclude = ["data*", "tests*", "scripts*", "sql*", "docs*"]
 
 # ---------------------------------------------------------------------------
@@ -86,5 +85,5 @@ select = ["E", "F", "I", "UP", "B"]
 ignore = ["E501", "E741"]  # line length -> formatter; E741 (`l` var) is common in graph code
 
 [tool.ruff.lint.per-file-ignores]
-"app/api.py" = ["B008"]  # FastAPI's Query() defaults in function signatures
+"bibliagraphia/api.py" = ["B008"]  # FastAPI's Query() defaults in function signatures
 "tests/*" = ["B011"]     # assert False is fine in tests
