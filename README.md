@@ -63,7 +63,7 @@ Figure → verse links (`figure_in_verse` edges) use two datasets from
 [STEP Bible](https://www.STEPBible.org): TIPNR (every verse each person
 appears in) and TVTMS (verse-numbering differences between Bible traditions).
 STEP Bible asks that their data isn't redistributed, so it isn't stored in
-this repo: `scripts/build_db.py` downloads it from their GitHub on the first
+this repo: `bibliagraphia/scripts/build_db.py` downloads it from their GitHub on the first
 build and caches it in `data/.stepbible/` (gitignored). Without internet
 access the build still works, just without figure edges.
 
@@ -94,7 +94,7 @@ The graph is heterogeneous, stored in two tables:
 
 Figures that merely **share a verse** (e.g. Peter and Moses both in Luke 9:33)
 are *not* given an edge — the link is a path, person → verse → person, queried
-by joining the verse end of `figure_in_verse` (see `sql/queries.sql`).
+by joining the verse end of `figure_in_verse` (see `bibliagraphia/sql/queries.sql`).
 
 There are deliberately **no self-referencing foreign keys**: edges are only created between
 nodes actually present (referential integrity), which keeps the graph clean.
@@ -112,10 +112,10 @@ uv venv venv && source venv/bin/activate && uv pip install -e ".[dev]"
 
 # 1. Build the graph from the JSON sources (a few seconds):
 venv/bin/bibliagraphia-build     # -> data/bible.db
-# (equivalent to: venv/bin/python scripts/build_db.py)
+# (equivalent to: venv/bin/python bibliagraphia/scripts/build_db.py)
 
 # 2. Run the API (port 8000):
-venv/bin/uvicorn app.api:app --reload
+venv/bin/uvicorn bibliagraphia.api:app --reload
 
 # 3. Run the React frontend (see "Vite + React frontend" below) — or the
 #    full two-container stack with `docker compose up -d --build`, which
@@ -306,18 +306,18 @@ Any streamable-HTTP client uses the same URL. Locally:
 
 FastMCP ships a client that performs the whole streamable-HTTP dance
 automatically — `initialize`, session-id capture, `notifications/initialized`,
-session echo. `scripts/mcp_client.py` wraps it:
+session echo. `bibliagraphia/scripts/mcp_client.py` wraps it:
 
 ```bash
 # list the tools the server exposes
-python scripts/mcp_client.py tools
+python bibliagraphia/scripts/mcp_client.py tools
 
 # call one tool (args as JSON)
-python scripts/mcp_client.py call get_verse \
+python bibliagraphia/scripts/mcp_client.py call get_verse \
     --args '{"book_code": "JOH", "chapter": 3, "verse_number": 16}'
 
 # ad-hoc REPL: one tool call per line, q to quit
-python scripts/mcp_client.py interactive
+python bibliagraphia/scripts/mcp_client.py interactive
 ```
 
 Endpoint defaults to `http://localhost:8000/mcp`; override with `--url` or the
@@ -376,18 +376,21 @@ Bibliagraphia/
 │   ├── location_regions.json  regions.json  figures.json
 │   ├── .stepbible/                            # STEP Bible download cache (gitignored)
 │   └── bible.db                               # generated — do not edit
-├── scripts/
-│   ├── build_db.py                            # JSON -> data/bible.db (idempotent, bulk-loaded)
-│   ├── stepbible.py                           # STEP Bible TIPNR/TVTMS: figure refs + verse numbering
-│   └── mcp_client.py                          # MCP client — handshake handled for you (see “MCP server”)
-│   └── stopwords.py                           # MCP legacy NLP helper
-├── sql/
-│   ├── init_duckdb.sql                        # schema (reference)
-│   ├── load_data.sql                          # load steps (reference)
-│   └── queries.sql                            # recursive CTEs (reference)
-├── app/
+├── bibliagraphia/                             # the Python package (installed as `bibliagraphia`)
 │   ├── api.py                                 # FastAPI /search /traverse /path /verse /reader /chapter /health
-│   └── mcp.py                                 # FastMCP server mounted at /mcp (see “MCP server”)
+│   ├── mcp.py                                 # FastMCP server mounted at /mcp (see “MCP server”)
+│   ├── explain.py                             # /explain verse-explanation service (Mistral)
+│   ├── cli.py                                 # `bibliagraphia-build` console entrypoint
+│   ├── scripts/
+│   │   ├── build_db.py                        # JSON -> data/bible.db (idempotent, bulk-loaded)
+│   │   ├── stepbible.py                       # STEP Bible TIPNR/TVTMS: figure refs + verse numbering
+│   │   ├── add_bible_version.py               # add a translation to the JSON sources
+│   │   ├── mcp_client.py                      # MCP client — handshake handled for you (see “MCP server”)
+│   │   └── stopwords.py                       # MCP legacy NLP helper
+│   └── sql/
+│       ├── init_duckdb.sql                    # schema (reference)
+│       ├── load_data.sql                      # load steps (reference)
+│       └── queries.sql                        # recursive CTEs (reference)
 ├── frontend/                                  # Vite + React frontend (the UI; built + served by frontend/Dockerfile)
 ├── tests/
 │   └── test_graph.py                          # build + counts + traverse + path + verse
@@ -407,13 +410,13 @@ Key choices:
 - **Two tables, `nodes` + `edges`**, with a `label` on each (the Bible
   graph is heterogeneous, so a single shared `nodes` table needs a type
   column).
-- **`scripts/build_db.py`** — one idempotent script that reads the flat
+- **`bibliagraphia/scripts/build_db.py`** — one idempotent script that reads the flat
   JSON sources and bulk-builds the DB with `INSERT ... SELECT` via
   `read_json_auto`.
 - **Parameterized recursive SQL** for traversal (`WITH RECURSIVE`), and a
   bounded BFS for shortest path. The edges table is heterogeneous, so
   traversal filters on `label`.
-- **`app/api.py`** — FastAPI exposing `/traverse`, `/path`, `/search`,
+- **`bibliagraphia/api.py`** — FastAPI exposing `/traverse`, `/path`, `/search`,
   `/health`, `/verse`, `/reader/catalog` and `/chapter` endpoints. The UI
   is the separate React frontend in `frontend/` (nginx proxies its API
   calls to this service).
@@ -429,7 +432,7 @@ The win over the original TypeDB setup: **no database server to run**, a
   locations link to both verses and regions, BFS may hop through
   topically-unrelated nodes that share a region. That is a property of the
   graph, not a bug — and exactly the kind of walk the model enables.
-- `data/bible.db` is generated; rebuild it with `scripts/build_db.py`.
+- `data/bible.db` is generated; rebuild it with `bibliagraphia/scripts/build_db.py`.
 
 ## Tests & lint
 

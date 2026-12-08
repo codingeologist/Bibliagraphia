@@ -24,7 +24,7 @@ def db_path(tmp_path_factory):
     os.environ["BIBLE_DATA_DIR"] = str(DATA)
     try:
         import importlib.util
-        spec = importlib.util.spec_from_file_location("build_db", REPO / "scripts" / "build_db.py")
+        spec = importlib.util.spec_from_file_location("build_db", REPO / "bibliagraphia" / "scripts" / "build_db.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         mod.main()
@@ -189,7 +189,7 @@ def test_kinship_attrs_surface_in_api_responses(db_path, monkeypatch):
     monkeypatch.setenv("BIBLE_DB_PATH", str(db_path))
     import importlib
 
-    import app.api as api
+    import bibliagraphia.api as api
     api = importlib.reload(api)  # re-read BIBLE_DB_PATH from the environment
     kinds = {"father", "mother", "parent", "sibling", "partner"}
 

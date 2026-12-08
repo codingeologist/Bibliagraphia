@@ -1,7 +1,7 @@
 """Verse explanation service — graph context plus a Mistral chat.
 
-Both the REST endpoint (`GET /explain` in app/api.py) and the MCP tool
-(`explain_verse` in app/mcp.py) funnel through explain_verse() here. The
+Both the REST endpoint (`GET /explain` in bibliagraphia/api.py) and the MCP tool
+(`explain_verse` in bibliagraphia/mcp.py) funnel through explain_verse() here. The
 flow is deliberately two-stage:
 
 1. fetch_graph_context() reads the single-file DuckDB graph directly and
@@ -100,7 +100,7 @@ class ExplainError(Exception):
 def _db_path() -> str:
     """Resolve the database path the same way the API does (deferred import
     to avoid a circular import — api.py imports this module)."""
-    from app.api import DB_PATH
+    from bibliagraphia.api import DB_PATH
 
     return DB_PATH
 

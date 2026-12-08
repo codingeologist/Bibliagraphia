@@ -5,7 +5,7 @@ import json
 import duckdb
 import pytest
 
-from app import api
+from bibliagraphia import api
 
 
 @pytest.fixture

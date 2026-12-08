@@ -1,7 +1,7 @@
 """Command-line entrypoints for the `bibliagraphia` package.
 
-The build logic lives in `scripts/build_db.py` (kept standalone so it also
-works as a plain `python scripts/build_db.py` from a repo checkout, with no
+The build logic lives in `bibliagraphia/scripts/build_db.py` (kept standalone so it also
+works as a plain `python bibliagraphia/scripts/build_db.py` from a repo checkout, with no
 install needed). This module is the installed-package counterpart: it
 locates that script in the repo checkout, imports its `main()`, and exposes
 it as the `bibliagraphia-build` console script declared in pyproject.toml.
@@ -18,18 +18,18 @@ from pathlib import Path
 
 
 def _find_build_script() -> Path:
-    """Locate scripts/build_db.py in the repo checkout.
+    """Locate bibliagraphia/scripts/build_db.py in the repo checkout.
 
     Resolves relative to this file's location so it works both for an
     editable install (`uv pip install -e .`) and a bare checkout.
     """
-    script = Path(__file__).resolve().parent.parent / "scripts" / "build_db.py"
+    script = Path(__file__).resolve().parent / "scripts" / "build_db.py"
     if not script.exists():
         raise SystemExit(
             f"build script not found: {script}\n"
             "The build needs the repo's data/*.json sources, so run "
             "`bibliagraphia-build` from (or installed as editable from) a "
-            "full repo checkout, or use `python scripts/build_db.py`."
+            "full repo checkout, or use `python bibliagraphia/scripts/build_db.py`."
         )
     return script
 

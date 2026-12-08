@@ -19,7 +19,7 @@ from unittest.mock import MagicMock, patch
 connection = MagicMock()
 connection.execute.return_value.fetchone.return_value = (1,)
 with patch("duckdb.connect", return_value=connection):
-    from app.api import app
+    from bibliagraphia.api import app
 
 schema = app.openapi()
 for route, names in (
